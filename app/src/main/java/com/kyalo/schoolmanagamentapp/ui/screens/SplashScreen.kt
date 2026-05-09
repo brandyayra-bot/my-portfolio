@@ -48,7 +48,8 @@ fun SplashScreen(navController: NavController) {
             animationSpec = tween(durationMillis = 1000)
         )
         delay(2000L)
-        navController.navigate(Screen.Login.route) {
+        // Navigate to Onboarding instead of Login
+        navController.navigate(Screen.Onboarding.route) {
             popUpTo(Screen.Splash.route) { inclusive = true }
         }
     }
@@ -84,8 +85,7 @@ fun SplashScreen(navController: NavController) {
                     model = "https://images.unsplash.com/photo-1523050335102-c32509142209?q=80&w=500&auto=format&fit=crop",
                     contentDescription = "School Picture",
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    error = remember { null } // Fallback to icon handled below if needed
+                    contentScale = ContentScale.Crop
                 )
                 
                 // If loading fails, we still have the icon as a fallback

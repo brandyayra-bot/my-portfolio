@@ -17,6 +17,9 @@ fun AppNavigation() {
         composable(Screen.Splash.route) {
             SplashScreen(navController)
         }
+        composable(Screen.Onboarding.route) {
+            OnboardingScreen(navController)
+        }
         composable(Screen.Login.route) {
             LoginScreen(navController)
         }
@@ -43,6 +46,15 @@ fun AppNavigation() {
         }
         composable(Screen.Gallery.route) {
             GalleryScreen(navController)
+        }
+        composable(Screen.AdminDashboard.route) {
+            AdminDashboardScreen(navController)
+        }
+        composable(Screen.AddNotice.route) {
+            AddNoticeScreen(navController)
+        }
+        composable(Screen.TableExplorer.route) {
+            TableExplorerScreen(navController)
         }
     }
 }

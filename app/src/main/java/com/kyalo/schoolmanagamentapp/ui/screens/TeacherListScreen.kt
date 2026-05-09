@@ -89,11 +89,11 @@ fun TeacherListScreen(navController: NavController, viewModel: TeachersViewModel
 @Composable
 fun TeacherItem(teacher: Teacher) {
     ListItem(
-        headlineContent = { Text(teacher.name, fontWeight = FontWeight.Bold) },
+        headlineContent = { Text(teacher.name ?: "Unknown Teacher", fontWeight = FontWeight.Bold) },
         supportingContent = {
             Column {
-                Text("${teacher.subject} • TSC: ${teacher.tscNumber}")
-                Text(teacher.email, style = MaterialTheme.typography.bodySmall)
+                Text("${teacher.subject ?: "General"} • TSC: ${teacher.tscNumber ?: "N/A"}")
+                Text(teacher.email ?: "", style = MaterialTheme.typography.bodySmall)
             }
         },
         leadingContent = {

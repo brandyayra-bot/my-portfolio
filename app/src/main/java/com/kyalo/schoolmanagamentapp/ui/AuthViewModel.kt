@@ -62,8 +62,7 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
             try {
-                // The Database Trigger handles profile creation. 
-                // We just need to send the metadata.
+                // Send metadata to Supabase. The Database Trigger (Step 2) handles the rest.
                 SupabaseClient.client.auth.signUpWith(Email) {
                     this.email = email
                     this.password = password
@@ -75,7 +74,7 @@ class AuthViewModel : ViewModel() {
                 _authState.value = AuthState.Success
             } catch (e: Exception) {
                 val errorMsg = mapError(e)
-                Log.e("AuthViewModel", "SignUp Error: $errorMsg")
+                Log.e("AuthViewModel", "SignUp Error: ${e.message}")
                 _authState.value = AuthState.Error(errorMsg)
             }
         }
@@ -103,10 +102,10 @@ class AuthViewModel : ViewModel() {
             message.contains("Invalid login credentials", ignoreCase = true) -> "Incorrect email or password."
             message.contains("Email not confirmed", ignoreCase = true) -> "Please verify your email address first."
             message.contains("already registered", ignoreCase = true) -> "This email is already in use."
-            message.contains("weak_password", ignoreCase = true) -> "Password must be at least 6 characters."
-            message.contains("sb_publishable", ignoreCase = true) || message.contains("401", ignoreCase = true) -> "Invalid Supabase Key. Please check your configuration."
+            message.contains("weak_password", ignoreCase = true) -> "Password is too weak (min 6 characters)."
+            message.contains("sb_publishable", ignoreCase = true) || message.contains("401", ignoreCase = true) -> "Invalid Supabase Key. Please check your dashboard."
             message.isNotBlank() -> message
-            else -> "Connection error. Please try again."
+            else -> "Unexpected error. Please check your internet and API keys."
         }
     }
 
@@ -152,7 +151,7 @@ class AuthViewModel : ViewModel() {
                 }
                 fetchCurrentUserProfile()
             } catch (e: Exception) {
-                Log.e("AuthViewModel", "Update details error: ${e.message}")
+                Log.e("AuthViewModel", "Update error: ${e.message}")
             }
         }
     }

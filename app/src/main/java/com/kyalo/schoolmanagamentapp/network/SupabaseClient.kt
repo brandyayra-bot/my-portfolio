@@ -8,8 +8,9 @@ import io.github.jan.supabase.realtime.Realtime
 
 object SupabaseClient {
     val client = createSupabaseClient(
-        supabaseUrl = "https://bplqrfpzcytmakgccemg.supabase.co",
-        supabaseKey = "sb_publishable_PRTN-GkaEGnYh3n0_G9LMw_9Bp77xmi"
+        supabaseUrl = "https://bplqrfpzcytmakgccemg.supabase.co", // TODO: Replace the placeholder below with your actual 'anon' key from Supabase Dashboard
+        // Replace the placeholder below with your actual project API key (the 'anon' key starting with eyJ)
+        supabaseKey = "PASTE_YOUR_EYJ_KEY_HERE"
     ) {
         install(Auth)
         install(Postgrest)

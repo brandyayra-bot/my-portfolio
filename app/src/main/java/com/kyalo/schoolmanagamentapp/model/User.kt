@@ -7,9 +7,9 @@ import kotlinx.serialization.Serializable
 data class UserProfile(
     val id: String,
     @SerialName("full_name")
-    val fullName: String,
-    val email: String,
-    val role: String,
+    val fullName: String? = "New User",
+    val email: String? = "",
+    val role: String? = "Student",
     @SerialName("avatar_url")
     val avatarUrl: String? = null,
     val grade: String? = null,

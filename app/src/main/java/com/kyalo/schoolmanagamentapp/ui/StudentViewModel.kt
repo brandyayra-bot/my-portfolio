@@ -10,13 +10,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 sealed class StudentState {
+    object Idle : StudentState()
     object Loading : StudentState()
     data class Success(val students: List<Student>) : StudentState()
     data class Error(val message: String) : StudentState()
 }
 
 class StudentViewModel : ViewModel() {
-    private val _studentState = MutableStateFlow<StudentState>(StudentState.Loading)
+    private val _studentState = MutableStateFlow<StudentState>(StudentState.Idle)
     val studentState = _studentState.asStateFlow()
 
     init {
@@ -40,6 +41,19 @@ class StudentViewModel : ViewModel() {
                 _studentState.value = StudentState.Success(result)
             } catch (e: Exception) {
                 _studentState.value = StudentState.Error(e.localizedMessage ?: "Unknown error")
+            }
+        }
+    }
+
+    fun addStudent(student: Student) {
+        viewModelScope.launch {
+            _studentState.value = StudentState.Loading
+            try {
+                SupabaseClient.client.postgrest["students"].insert(student)
+                fetchStudents()
+                _studentState.value = StudentState.Idle
+            } catch (e: Exception) {
+                _studentState.value = StudentState.Error(e.localizedMessage ?: "Failed to add student")
             }
         }
     }

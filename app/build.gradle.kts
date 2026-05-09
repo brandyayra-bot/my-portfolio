@@ -52,7 +52,6 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.splashscreen)
-    implementation("io.github.jan-tennert.supabase:supabase-kt:VERSION")
     
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

@@ -6,12 +6,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Teacher(
     val id: String? = null,
-    val name: String,
-    val email: String,
-    val subject: String,
+    val name: String? = "Unknown Teacher",
+    val email: String? = "",
+    val subject: String? = "General",
     @SerialName("tsc_number")
-    val tscNumber: String,
-    val contact: String,
+    val tscNumber: String? = "N/A",
+    val contact: String? = "",
     @SerialName("created_at")
     val createdAt: String? = null
 )

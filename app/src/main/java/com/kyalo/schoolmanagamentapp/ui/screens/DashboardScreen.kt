@@ -50,6 +50,7 @@ fun DashboardScreen(
 ) {
     val user = SupabaseClient.client.auth.currentUserOrNull()
     val userName = user?.userMetadata?.get("full_name")?.jsonPrimitive?.content ?: "User"
+    val userRole = user?.userMetadata?.get("role")?.jsonPrimitive?.content ?: "Student"
     
     val usersState by usersViewModel.usersState.collectAsState()
     val eventsState by eventsViewModel.eventsState.collectAsState()
@@ -74,6 +75,11 @@ fun DashboardScreen(
                     actionIconContentColor = Color.White
                 ),
                 actions = {
+                    if (userRole == "Admin") {
+                        IconButton(onClick = { navController.navigate(Screen.AdminDashboard.route) }) {
+                            Icon(Icons.Default.AdminPanelSettings, contentDescription = "Admin")
+                        }
+                    }
                     IconButton(onClick = { navController.navigate(Screen.Profile.route) }) {
                         Icon(Icons.Default.AccountCircle, contentDescription = "Profile")
                     }
@@ -115,16 +121,21 @@ fun DashboardScreen(
             // Stats Grid
             Text(text = "School Overview", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp))
             
-            val statsItems = listOf(
+            val statsItems = mutableListOf(
                 DashboardItem("Students", Icons.Default.School, studentCount, Screen.Students.route, MaterialTheme.colorScheme.primary),
                 DashboardItem("Teachers", Icons.Default.Person, teacherCount, Screen.Teachers.route, MaterialTheme.colorScheme.secondary),
                 DashboardItem("Registered", Icons.Default.Group, totalRegistered, Screen.RegisteredUsers.route, MaterialTheme.colorScheme.tertiary),
                 DashboardItem("Gallery", Icons.Default.Collections, "View", Screen.Gallery.route, MaterialTheme.colorScheme.error)
             )
+            
+            // Add Admin Card for Admin users
+            if (userRole == "Admin") {
+                statsItems.add(DashboardItem("Admin Control", Icons.Default.Security, "Manage", Screen.AdminDashboard.route, Color(0xFF673AB7)))
+            }
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
-                modifier = Modifier.height(260.dp).padding(horizontal = 16.dp),
+                modifier = Modifier.height(if (userRole == "Admin") 390.dp else 260.dp).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 userScrollEnabled = false
@@ -148,6 +159,42 @@ fun DashboardScreen(
             Spacer(modifier = Modifier.height(24.dp))
         }
     }
+}
+
+@Composable
+fun RecentUserItem(user: com.kyalo.schoolmanagamentapp.model.UserProfile) {
+    ListItem(
+        headlineContent = { Text(user.fullName ?: "Unknown User", fontWeight = FontWeight.SemiBold) },
+        supportingContent = { Text("${user.role ?: "Student"} • ${user.email ?: ""}", style = MaterialTheme.typography.bodySmall) },
+        leadingContent = {
+            Surface(
+                modifier = Modifier.size(40.dp),
+                shape = CircleShape,
+                color = if (user.role == "Teacher") MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.primaryContainer
+            ) {
+                if (!user.avatarUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = user.avatarUrl,
+                        contentDescription = null,
+                        modifier = Modifier.clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = user.fullName?.firstOrNull()?.toString()?.uppercase() ?: "?",
+                            fontWeight = FontWeight.Bold,
+                            color = if (user.role == "Teacher") MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                }
+            }
+        },
+        trailingContent = {
+            Icon(Icons.Default.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.outline)
+        }
+    )
+    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -186,7 +233,7 @@ fun DashboardCard(item: DashboardItem, onClick: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().clickable { onClick() }, colors = CardDefaults.cardColors(containerColor = item.color.copy(alpha = 0.1f))) {
         Column(modifier = Modifier.padding(16.dp)) {
             Icon(item.icon, contentDescription = null, tint = item.color, modifier = Modifier.size(24.dp))
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(text = item.count, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = item.color)
             Text(text = item.title, style = MaterialTheme.typography.bodyMedium, color = item.color.copy(alpha = 0.6f))
         }
@@ -216,13 +263,13 @@ fun EventCard(event: SchoolEvent) {
             
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = event.date, 
+                    text = event.date ?: "", 
                     style = MaterialTheme.typography.labelSmall, 
                     color = MaterialTheme.colorScheme.primary, 
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = event.title, 
+                    text = event.title ?: "", 
                     style = MaterialTheme.typography.titleMedium, 
                     fontWeight = FontWeight.Bold, 
                     maxLines = 1
@@ -236,7 +283,7 @@ fun EventCard(event: SchoolEvent) {
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = event.location, 
+                        text = event.location ?: "", 
                         style = MaterialTheme.typography.bodySmall, 
                         color = MaterialTheme.colorScheme.outline
                     )
